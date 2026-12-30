@@ -1,0 +1,14 @@
+:root{color-scheme:light;--ox:#4a121f;--ox2:#6b1f2e;--ink:#2a0f15;--dim:#6a5054;--bone:#f6efe8;--line:#ddcfc5;--tan:#cf9a6c}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:24px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px)}h2{font-size:clamp(27px,3.2vw,38px)}h3{font-size:22px;line-height:1.25}
+p{margin:0}a{color:var(--ox2);text-underline-offset:3px}img{max-width:100%;display:block}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+:focus-visible{outline:3px solid var(--tan);outline-offset:3px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;padding:10px max(5vw,16px);background:var(--ox);color:#f6e6de}
+.nav a{color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;font-size:16px}.nav a:hover,.nav [aria-current]{text-decoration:underline}
+.nav .home{font:400 21px Marcellus,Georgia,serif;margin-right:auto}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:4px;background:var(--ox2);color:#fff;text-decoration:none;font-weight:600}.btn:hover{background:var(--ox)}
+@media(max-width:560px){.nav{gap:0 18px}.nav .home{width:100%}}
+footer{background:var(--ox);color:#f6e6de;padding:32px max(5vw,16px);font-size:15px}footer a{color:inherit}footer .in{display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between}
