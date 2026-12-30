@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Putter cover designer</title>
+<meta name="description" content="Design a hand-stitched leather cover for a mallet putter and download a true-scale pattern.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191315);--stage:light-dark(#d3cdcc,#3a3033);--ink:light-dark(#231719,#f1e8e8);--dim:light-dark(#695a5d,#b7a5a8);--line:light-dark(#d8d0d1,#46393c);--acc:light-dark(#6b1f2e,#e59aa8);--on:light-dark(#fff,#2a0d13);--soft:light-dark(#f3eeee,#241c1e);--bad:light-dark(#a8200d,#ff9c86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.05;margin:0;letter-spacing:-.02em;flex:1 1 240px}h2{font-size:22px;line-height:1.15;margin:0}h3{font-size:16px;margin:16px 0 2px}p{margin:0}
+header,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}header{gap:12px 20px;padding:16px 20px;border-bottom:1px solid var(--line)}
+button,select,input[type=number]{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px}
+button{cursor:pointer;font-weight:500}button:hover{border-color:var(--ink)}.go{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px}.seg button{border:0;min-height:40px;background:none;color:var(--dim)}.seg [aria-pressed=true]{background:var(--soft);color:var(--ink);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px}
+#stage{position:sticky;top:0;height:min(calc(100vh - 77px),860px);background:var(--stage);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+#bar{padding:14px 16px 0}#view{position:relative;overflow:hidden}#view canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:pan-y;cursor:grab}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)}#cap{padding:0 16px 10px;font-size:14px;color:var(--ink)}
+#fit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line)}#fit div{padding:12px 16px;border-right:1px solid var(--line);font-size:14px;color:var(--dim)}#fit b{display:block;font-size:20px;line-height:1.2;color:var(--ink)}#fit p{grid-column:1/-1;padding:10px 16px;border-top:1px solid var(--line);color:var(--bad)}
+#panel{border-left:1px solid var(--line);padding:18px 20px 32px}#panel p{font-size:14px;color:var(--dim);margin:4px 0}#panel h2:not(:first-child){margin-top:24px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:0 12px;align-items:center;padding:7px 0}.f label{font-size:15px}.f small{display:block;font-size:13px;color:var(--dim)}.f input[type=number]{width:100%;padding:0 6px 0 10px;text-align:right}.f input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--acc)}.f.w{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.f select{width:100%}
+.sw{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 10px}.sw button{width:44px;padding:0;border-radius:50%;border-color:#0004}.sw [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--acc)}
+section{padding:32px 20px;border-top:1px solid var(--line)}.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;margin-bottom:18px}.head>div:first-child{flex:1 1 320px}.head p{color:var(--dim);max-width:66ch}
+#flat{background:#fff;border-radius:8px;padding:12px}#flat svg{display:block;width:100%;height:auto;max-height:680px}
+#steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:32px 24px}#steps svg{display:block;width:100%;height:auto;background:#faf7f5;border-radius:6px}#steps h3{font-size:18px;margin:12px 0 4px}#steps p{font-size:15px;max-width:60ch}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:none;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;z-index:9}#toast.on{display:block}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#stage{height:64vh;min-height:430px;z-index:3}#panel{border-left:0}#fit div{padding:8px 10px;font-size:13px}#fit b{font-size:17px}#bar button,#bar select{padding:0 9px;font-size:15px}.seg{width:100%}.seg button{flex:1}#zo,#zi{display:none}}
+#site{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:8px 20px;background:var(--soft);border-bottom:1px solid var(--line);font-size:14px}#site a{color:var(--acc);font-weight:600;min-height:36px;display:inline-flex;align-items:center}#site p{flex:1 1 300px}
+</style></head><body>
+<div id="site"><a href="../">All covers</a><p>The putter sizes here are estimates, and this cover has not been tested on a real club yet. Measure your own club, then make a scrap version before you cut good leather.</p></div>
+<header><h1>Putter cover designer</h1><nav class="seg" aria-label="View"><button data-go="design" aria-pressed="true">Design</button><button data-go="pattern" aria-pressed="false">Pattern</button><button data-go="assembly" aria-pressed="false">Assembly</button></nav><div class="row"><button id="reset">Reset</button><button id="pdf1" class="go">Download PDF</button></div></header>
+<main data-in="design"><div id="stage"><div class="row" id="bar"><button data-v="crown">Flap</button><button data-v="sole">Sole</button><button data-v="face">Face</button><select id="show" aria-label="What to show"><option value="on">Closed</option><option value="open">Flap open</option><option value="see">See through</option><option value="club">Putter only</option></select><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button></div><div id="view"><div id="load">Loading the 3D view</div></div><p id="cap">Drag to turn. The drape is an illustration, so judge the fit on a scrap mock-up.</p><div id="fit" aria-live="polite"></div></div><div id="panel"></div></main>
+<section data-in="pattern" hidden><div class="head"><div><h2>Pattern pieces</h2><p>Seen from the grain side. Every piece fits on one Letter or A4 page, so nothing needs taping. Print at 100% and check the 30 mm square.</p></div><div class="row"><select id="paper" aria-label="Paper size"><option value="letter">Letter</option><option value="a4">A4</option></select><button id="pdf2" class="go">Download PDF</button><button id="svg">SVG cut file</button><button id="dxfl">DXF, leather</button><button id="dxfn">DXF, lining</button><button id="copy">Copy settings</button></div></div><div id="flat"></div></section>
+<section data-in="assembly" hidden><div class="head"><div><h2>Assembly order</h2><p>Blue marks the work in each step. Pale leather is the wrong side. The drawings follow your settings and print with the pattern.</p></div></div><ol id="steps"></ol></section>
+<div id="toast" role="status"></div>
+<script src="../lib/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),PI=Math.PI,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+// ---------- settings ----------
+const DEF={ver:1,hl:87,hd:82.5,hh:25,ease:'snug',neck:'slant',flap:36,disc:20,pitch:3,er:3,allow:4,turn:7,lt:1.4,lth:.8,slit:2.05,tw:.55,col:'#6b1f2e',thread:'#6e2433',lcol:'#3a3436',paper:'letter'};
+const EASE={slim:['Slim',2],snug:['Snug',6],roomy:['Relaxed',12]};
+const NECK={slant:['Small slant'],plumb:['L-neck'],bend:['Double bend']};
+// ---------- geometry, all mm ----------
+const cum=p=>{const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return c};
+function walk(p,ss){const c=cum(p);let i=1;return ss.map(s=>{while(i<p.length-1&&c[i]<s)i++;const t=(s-c[i-1])/(c[i]-c[i-1]||1);return[p[i-1][0]+t*(p[i][0]-p[i-1][0]),p[i-1][1]+t*(p[i][1]-p[i-1][1])]})}
+// Outline from corners [x, y, radius, kind of the edge that follows]. off gives how far each kind of edge moves outward.
+function outline(v,off,closed=true){const n=v.length,E=[],m=closed?n:n-1;
+ for(let i=0;i<m;i++){const a=v[i],b=v[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l],o=off[a[3]]||0;E.push({a:[a[0]+d[1]*o,a[1]-d[0]*o],b:[b[0]+d[1]*o,b[1]-d[0]*o],d,o})}
+ const out=[];if(!closed)out.push(E[0].a);
+ for(let i=closed?0:1;i<(closed?n:n-1);i++){const p=E[(i-1+m)%m],q=E[i],cr=p.d[0]*q.d[1]-p.d[1]*q.d[0],r0=v[i][2]||0;
+  if(Math.abs(cr)<1e-6){out.push(p.b);if(Math.abs(p.o-q.o)>1e-6)out.push(q.a);continue}
+  const t=((q.a[0]-p.a[0])*q.d[1]-(q.a[1]-p.a[1])*q.d[0])/cr,X=[p.a[0]+p.d[0]*t,p.a[1]+p.d[1]*t],r=r0?Math.max(.6,r0+Math.sign(cr)*(p.o+q.o)/2):0;
+  if(!r){out.push(X);continue}
+  const th=Math.atan2(cr,p.d[0]*q.d[0]+p.d[1]*q.d[1]),k=r*Math.tan(Math.abs(th)/2),A=[X[0]-p.d[0]*k,X[1]-p.d[1]*k],s=Math.sign(cr),C=[A[0]-p.d[1]*r*s,A[1]+p.d[0]*r*s],a0=Math.atan2(A[1]-C[1],A[0]-C[0]),N=Math.max(3,Math.ceil(Math.abs(th)*Math.sqrt(r)*2.6));
+  for(let j=0;j<=N;j++){const a=a0+th*j/N;out.push([C[0]+r*Math.cos(a),C[1]+r*Math.sin(a)])}}
+ if(!closed)out.push(E[m-1].b);return out}
+const mirV=(v,last)=>v.slice().reverse().map((q,i,a)=>[-q[0],q[1],q[2],i<a.length-1?a[i+1][3]:last]);
+// evenly spaced holes, one on the center line, whole pitch throughout
+function row(p,P){const L=cum(p).at(-1)/2,n=Math.floor((L-1)/P);return walk(p,Array.from({length:2*n+1},(_,i)=>L+(i-n)*P))}
+function calc(s){const g={s},P=s.pitch,t=s.lt+s.lth;
+ g.girth=.92*2*(s.hl+s.hh);                         // around the head, heel to toe. 0.92 comes from the face-on photo
+ g.need=g.girth+2*Math.PI*t+2*s.allow;              // plus what the material and the seam allowances use up
+ g.w=Math.round((g.need+EASE[s.ease][1])/2);g.spare=2*g.w-g.need;g.R=30;
+ g.yF=8+2+s.hd+4;                                   // sole panel: rear seam to the bottom of the face
+ g.yC=g.yF+s.hh+2;                                  // up the face to the crown
+ // side seam: ends half a stitch below the mouth corner
+ const base=g.w/2-g.R+Math.PI*g.R/2-g.R;let n=Math.round((base+g.yF-4-P/2)/P);g.ys=n*P+P/2-base;g.nside=n;
+ const f=s.flap/2,mg=s.disc/2+8;g.mg=mg;g.f=f;
+ g.c0=Math.round(g.yF-31.5);g.lap=2*mg;g.cm=g.c0-mg;g.cE=g.c0-2*mg;
+ g.Y=g.yC+(g.yF-g.cE)+3;g.ym=g.Y-mg;g.yh=g.yC-8;g.yn=g.yC-4;               // hood: covers the face at both ends, then dips in to the flap
+ const W=g.w/2,ys=g.ys;
+ g.vS=(()=>{const h=[[W,ys,0,'E'],[W,g.yh,8,'E'],[f,g.yn,10,'E'],[f,g.Y,8,'E']];return[[W,0,g.R,'U'],...h,...mirV(h,'U'),[-W,0,g.R,'U']]})();
+ const k=[[W,ys,0,'E'],[W-10,ys-4,12,'E'],[f+2,g.c0,14,'E']];
+ g.vC=[[W,0,g.R,'U'],...k,...mirV(k,'U'),[-W,0,g.R,'U']];
+ const cutO={U:s.allow,E:s.turn};
+ for(const q of['S','C']){const v=g['v'+q];g['cut'+q]=outline(v,cutO);g['fin'+q]=outline(v,{U:0,E:0});
+  const e=v.slice(1,-1).map(a=>a.slice());g['row'+q]=row(outline(e,{E:-s.er},false),P).filter(p=>q=='S'?p[1]>g.ys+2.5:Math.abs(p[0])<W-4.5);g['edge'+q]=outline(e,{E:0},false)}
+ // the main seam, corner to corner under the rear, same on both panels
+ const u=outline([[-W,ys,0,'U'],[-W,0,g.R,'U'],[W,0,g.R,'U'],[W,ys,0,'U']],{U:0},false),L=cum(u).at(-1)/2;g.seamL=2*L;
+ g.seam=u;g.holes=walk(u,Array.from({length:2*n+1},(_,i)=>L+(i-n)*P));
+ // lining: a little smaller, finished 1 mm inside the leather edge, folded under 6 mm at the edge
+ const i=2.5,w=W-i,yl=ys-1,R=g.R-i,hs=[[w,yl,0,'E'],[W-1,yl+6,0,'E'],[W-1,g.yh-1,7,'E'],[f-1,g.yn-1,11,'E'],[f-1,g.Y-1,7,'E']],hc=[[w,yl,0,'E'],[W-10,ys-5,12,'E'],[f+2,g.c0-1,14,'E']];
+ const lv=h=>[[w,i,R,'U'],...h,...mirV(h,'U'),[-w,i,R,'U']];
+ for(const[q,h]of[['S',hs],['C',hc]]){g['lcut'+q]=outline(lv(h),{U:6,E:6});g['lfin'+q]=outline(lv(h),{U:0,E:0})}
+ g.lseam=outline([[-w,yl,0,'U'],[-w,i,R,'U'],[w,i,R,'U'],[w,yl,0,'U']],{U:0},false);
+ // magnet carriers: the same leather, with a hole the disc drops into
+ g.car=[Math.min(s.flap-10,s.disc+6),s.disc+7];g.hole=s.disc+.5;
+ g.neckIn=20.4*s.hl/87;g.clear=g.neckIn-f;
+ const area=p=>Math.abs(p.reduce((a,q,j)=>{const r=p[(j+1)%p.length];return a+q[0]*r[1]-r[0]*q[1]},0))/2;
+ g.sqft=(area(g.cutS)+area(g.cutC)+2*g.car[0]*g.car[1])*1.35/92903;
+ g.thrRow=((g.rowS.length+g.rowC.length)*P*4+2*250)/1000;g.thrSeam=(g.holes.length*P*4+250)/1000;   // saddle stitch, with tails
+ g.warn=[];if(g.clear<1)g.warn.push('The flap may rub the neck. Make the flap narrower.');if(s.flap-s.disc<14)g.warn.push('The magnet is too wide for this flap. Leave at least 14 mm more flap than magnet.');
+ if(g.cE<18)g.warn.push('The flap reaches the rear curve, so it may not lie flat.');
+ return g}
+
+// ---------- drawing list shared by screen, PDF and SVG ----------
+const PT=72/25.4,RED='#b3261e',GR='#6f6f6f',BK='#1d1d1d',BL='#0b67c2',PALE='#cba99a';let clipN=0;
+const p_=(d,o={})=>({k:'p',d,...o}),t_=(x,y,t,z=9,o={})=>({k:'t',x,y,t,z,...o}),o_=(x,y,r,o={})=>({k:'o',x,y,r,...o});
+const slitL=(a,s)=>a.map((p,i)=>{const b=a[Math.max(0,i-1)],e=a[Math.min(a.length-1,i+1)],t=Math.atan2(e[1]-b[1],e[0]-b[0])+PI/4,x=Math.cos(t)*s.slit/2,y=Math.sin(t)*s.slit/2;return[[p[0]-x,p[1]-y],[p[0]+x,p[1]+y]]});
+const dots=(a,c=BK)=>a.map(([x,y])=>o_(x,y,.35,{f:c})),slits=(a,c,s)=>slitL(a,s).map(d=>p_(d,{s:c,w:.3}));
+const shift=(ops,x,y)=>place(ops,1,x,y);
+function place(ops,k,x,y,flip){const P=q=>[x+q[0]*k,y+(flip?-1:1)*q[1]*k];return ops.map(o=>{const e={...o};if(o.w&&k!=1)e.w=Math.max(.22,o.w*k);if(o.da)e.da=o.da.map(v=>v*k);if(o.k=='p')e.d=o.d.map(P);else{[e.x,e.y]=P([o.x,o.y]);if(o.k=='o')e.r=o.r*k}return e})}
+const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+const rings=(g,a)=>a.filter((_,i)=>{const d=Math.abs(i-(a.length-1)/2);return d&&d%10==0}).map(([x,y])=>o_(x,y,1.05,{s:RED,w:.2}));
+// one leather panel at true size, seen from the grain side
+function panel(s,g,q,{skive=1,text=1,lab=1}={}){const cut=g['cut'+q],S=q=='S',W=g.w/2,o=[],hs=g.holes,c=(g.holes.length-1)/2;
+ if(skive){o.push(p_(cut,{f:'#f6cf95',c:1}),p_(g['fin'+q],{f:'#ffffff',c:1}))}
+ o.push(p_(cut,{s:BK,w:.35,c:1}),p_(g['edge'+q],{s:RED,w:.25,da:[3,1.4]}));
+ o.push(...dots(hs),...rings(g,hs),...slits(g['row'+q],BK,s));
+ for(let i=10;i<=c;i+=10){const a=hs[c+i],b=hs[c-i];for(const p of[a,b]){const v=[Math.sign(p[0])*Math.min(Math.abs(p[0]),W-g.R),Math.max(p[1],g.R)],l=Math.hypot(v[0]-p[0],v[1]-p[1]);o.push(t_(p[0]+(v[0]-p[0])/l*4.2,p[1]+(v[1]-p[1])/l*4.2-.8,String(i),6.5,{f:RED,a:'c'}))}}
+ for(const m of[-1,1])o.push(p_([[m*(W+1),g.ys],[m*(W+(S?s.turn:s.allow+1)),g.ys+(S?0:.6)]],{s:BK,w:.35}));   // snip toward the mouth corner
+ o.push(p_([[0,-s.allow],[0,-s.allow+2.6]],{s:BK,w:.35}));
+ const y=S?g.ym:g.cm;o.push(o_(0,y,s.disc/2,{s:RED,w:.25,da:[1.5,1]}),p_([[-3,y],[3,y]],{s:RED,w:.2}),p_([[0,y-3],[0,y+3]],{s:RED,w:.2}));
+ if(text){if(S)for(const[Y,t]of[[g.yF,'bottom of the face'],[g.yC,'top of the face']])o.push(p_([[-11,Y],[11,Y]],{s:GR,w:.2,da:[1,1]}),t_(0,Y+1.4,t,6.5,{f:GR,a:'c'}));
+  o.push(t_(0,y-s.disc/2-3.6,'magnet behind',6.5,{f:RED,a:'c'}))}
+ if(lab)o.push(t_(0,S?62:25.5,S?'Sole panel with flap':'Crown panel',12,{b:1,f:BK,a:'c'}),t_(0,S?57:20.5,'Cut 1 in leather',9,{f:BK,a:'c'}),t_(0,S?10:9,'center rear',7,{f:GR,a:'c'}));
+ return o}
+function lining(s,g,q,lab=1){const S=q=='S',o=[p_(g['lcut'+q],{s:BK,w:.35,c:1}),p_(g['lfin'+q],{s:BK,w:.25,da:[2,1.2],c:1}),p_([[0,-3.5],[0,-.9]],{s:BK,w:.35})];
+ if(lab)o.push(t_(0,S?62:30,S?'Sole lining':'Crown lining',12,{b:1,f:BK,a:'c'}),t_(0,S?57:25,'Cut 1, soft side to the club',9,{f:BK,a:'c'}));return o}
+function carrier(s,g){const[w,h]=g.car;return[p_(rect(-w/2,-h/2,w,h),{s:BK,w:.35,c:1}),o_(0,0,g.hole/2,{s:BK,w:.35})]}
+
+function toSVG(ops,H){const f=v=>+v.toFixed(3);return ops.map(o=>{
+ if(o.k=='g'){const id='c'+clipN++,c=o.clip;return`<clipPath id="${id}"><rect x="${f(c[0])}" y="${f(H-c[1]-c[3])}" width="${f(c[2])}" height="${f(c[3])}"/></clipPath><g clip-path="url(#${id})">${toSVG(o.ops,H)}</g>`}
+ const st=`fill="${o.f||'none'}"`+(o.s?` stroke="${o.s}" stroke-width="${o.w||.3}"`:'')+(o.da?` stroke-dasharray="${o.da}"`:'');
+ if(o.k=='p')return`<path d="M${o.d.map(q=>f(q[0])+' '+f(H-q[1])).join('L')}${o.c?'Z':''}" ${st}/>`;
+ if(o.k=='o')return`<circle cx="${f(o.x)}" cy="${f(H-o.y)}" r="${o.r}" ${st}/>`;
+ return`<text x="${f(o.x)}" y="${f(H-o.y)}" font-size="${f(o.z/PT)}" font-family="${o.serif?'Times New Roman,Times,serif':'Helvetica,Arial,sans-serif'}"${o.b?' font-weight="700"':''} text-anchor="${o.a=='c'?'middle':o.a=='r'?'end':'start'}" fill="${o.f||BK}">${esc(o.t)}</text>`}).join('')}
+const mc=document.createElement('canvas').getContext('2d');
+function toPDF(sh){const n=v=>v.toFixed(3),u=v=>n(v*PT),rgb=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' '),W=t=>[...t].map(c=>c.charCodeAt(0)<256?c:'?').join('');
+ const draw=ops=>ops.map(o=>{
+  if(o.k=='g')return`q ${o.clip.map(u).join(' ')} re W n\n${draw(o.ops)}\nQ`;
+  if(o.k=='t'){const t=W(o.t);mc.font=`${o.b?'700 ':''}100px ${o.serif?'"Times New Roman",Times,serif':'Helvetica,Arial,sans-serif'}`;const w=mc.measureText(t).width/100*o.z,x=o.x*PT-(o.a=='c'?w/2:o.a=='r'?w:0);return`BT ${rgb(o.f||BK)} rg /F${o.serif?3:o.b?2:1} ${n(o.z)} Tf ${n(x)} ${u(o.y)} Td (${t.replace(/[\\()]/g,'\\$&')}) Tj ET`}
+  const h=`${o.f?rgb(o.f)+' rg ':''}${o.s?rgb(o.s)+' RG '+u(o.w||.3)+' w ':''}[${(o.da||[]).map(u).join(' ')}] 0 d `,e=o.f&&o.s?'B':o.f?'f':'S';
+  if(o.k=='p')return h+o.d.map((q,i)=>u(q[0])+' '+u(q[1])+(i?' l':' m')).join(' ')+(o.c?' h ':' ')+e;
+  const{x,y,r}=o,k=r*.5523;return h+`${u(x+r)} ${u(y)} m ${[[x+r,y+k,x+k,y+r,x,y+r],[x-k,y+r,x-r,y+k,x-r,y],[x-r,y-k,x-k,y-r,x,y-r],[x+k,y-r,x+r,y-k,x+r,y]].map(b=>b.map(u).join(' ')+' c').join(' ')} h ${e}`}).join('\n');
+ const ob=['<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None>>>>',`<</Type/Pages/Count ${sh.length}/Kids[${sh.map((_,i)=>6+2*i+' 0 R').join(' ')}]>>`,...['Helvetica','Helvetica-Bold','Times-Roman'].map(f=>`<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`)];
+ sh.forEach((p,i)=>{const c=draw(p.ops);ob.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${u(p.PW)} ${u(p.PH)}]/Resources<</Font<</F1 3 0 R/F2 4 0 R/F3 5 0 R>>>>/Contents ${7+2*i} 0 R>>`,`<</Length ${c.length}>>\nstream\n${c}\nendstream`)});
+ let d='%PDF-1.4\n';const x=ob.map((o,i)=>{const a=d.length;d+=`${i+1} 0 obj\n${o}\nendobj\n`;return a}),e=d.length;
+ d+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n${x.map(a=>String(a).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${ob.length+1}/Root 1 0 R>>\nstartxref\n${e}\n%%EOF`;
+ return Uint8Array.from(d,c=>c.charCodeAt(0))}
+function dxf(parts,split){const f=v=>String(+v.toFixed(4)),o=[],w=(...a)=>{for(let i=0;i<a.length;i+=2)o.push(a[i],a[i+1])},poly=(d,l,c=1)=>{w(0,'POLYLINE',8,l,66,1,10,0,20,0,30,0,70,c);for(const p of d){w(0,'VERTEX',8,l,10,f(p[0]),20,f(p[1]),30,0);if(p[2])w(42,f(p[2]))}w(0,'SEQEND',8,l)};
+ let x=0,H=0;const lay=split?[['CUT',1],['HOLES',5]]:[['CUT',1]],pl=parts.map(p=>{const X=p.ring.map(q=>q[0]),Y=p.ring.map(q=>q[1]),dx=x-Math.min(...X),dy=-Math.min(...Y);x+=Math.max(...X)-Math.min(...X)+6;H=Math.max(H,Math.max(...Y)+dy);return[p,dx,dy]});const W=x-6;
+ w(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,9,'$EXTMIN',10,0,20,0,30,0,9,'$EXTMAX',10,f(W),20,f(H),30,0,0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,1,0,'LTYPE',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,0,0,'ENDTAB',0,'TABLE',2,'LAYER',70,lay.length+1,0,'LAYER',2,'0',70,0,62,7,6,'CONTINUOUS');for(const[n,c]of lay)w(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS');w(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'BLOCKS',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+ const hl=lay.at(-1)[0];for(const[p,dx,dy]of pl){for(const q of p.holes){if(q.k=='c')w(0,'CIRCLE',8,hl,10,f(q.x+dx),20,f(q.y+dy),30,0,40,f(q.d/2));
+   else if(q.k=='s'){const c=Math.cos(q.t),z=Math.sin(q.t),h=(q.l-q.w)/2,r=q.w/2,X=q.x+dx,Y=q.y+dy;poly([[X-c*h+z*r,Y-z*h-c*r],[X+c*h+z*r,Y+z*h-c*r,1],[X+c*h-z*r,Y+z*h+c*r],[X-c*h-z*r,Y-z*h+c*r,1]],hl)}
+   else poly(q.d.map(v=>[v[0]+dx,v[1]+dy]),hl,q.k=='l'?0:1)}poly(p.ring.map(q=>[q[0]+dx,q[1]+dy,q[2]]),'CUT')}
+ w(0,'ENDSEC',0,'EOF');return{data:o.join('\r\n')+'\r\n',w:W,h:H}}
+// ---------- printable sheets ----------
+const m1=v=>String(Math.round(v*10)/10);
+const SKIVE=(s)=>[`Main seam edges, ${s.allow} mm wide: leave 0.9 mm at the stitch holes and taper to 0.6 mm at the cut edge.`,`Turn-ins, ${s.turn} mm wide: 0.5 to 0.6 mm, starting 1 mm inside the red fold line.`,'Magnet carriers: feather the outer 3 mm.'];
+// The chosen threads are sold as M50 in the 0.55 mm size. Other sizes keep the material and drop the size code.
+const THREAD=(s,g)=>{const z=Math.abs(s.tw-.55)<.001?`M50 (${s.tw} mm)`:`${s.tw} mm`;return[`Visible edge rows: Meisi Super Fine waxed linen, ${z}, about ${m1(Math.ceil(g.thrRow*2)/2)} m.`,`Hidden main seam: Meisi Weixin waxed polyester, ${z}, about ${m1(Math.ceil(g.thrSeam*2)/2)} m. Use it for the hidden lining tack too.`,'Lining seam: fine polyester sewing thread.','Thread color: not chosen yet. Hold it against your leather, and go darker if you are between two shades.']};
+function sheets(s,g){const[PW,PH]=s.paper=='a4'?[210,297]:[215.9,279.4],out=[],c=[],T=(x,y,t,z=9,o)=>c.push(t_(x,y,t,z,o));let y=PH-19;
+ T(13,y,'Putter cover pattern',20,{b:1});T(13,y-7,'Draft 1, for a TaylorMade Spider Tour X. Print at 100% (actual size) and check the 30 mm square before cutting.',9,{f:GR});y-=20;
+ const list=(t,a)=>{T(13,y,t,12,{b:1});y-=6;for(const l of a){const w=[];for(const q of l.split(' '))w.length&&(w.at(-1)+' '+q).length<118?w.push(w.pop()+' '+q):w.push(q);w.forEach((q,i)=>{T(i?17:13,y,q,8.8);y-=4.6})}y-=4.4};
+ list('Pieces and materials',['Leather, '+s.lt+' mm: sole panel with flap, crown panel, 2 magnet carriers. About '+(Math.ceil(g.sqft*10)/10)+' sq ft with waste.','Microsuede, about '+s.lth+' mm: sole lining and crown lining, cut 1 of each.',`Magnets: 2 neodymium discs, ${s.disc} x 1.5 mm, grade N52.`,...THREAD(s,g),'Contact cement.']);
+ list('Sizes',[`Width ${m1(g.w)} mm between the stitch lines. Sole panel ${m1(g.Y)} mm from rear seam to flap end. Flap ${m1(s.flap)} mm wide.`,`Stitch holes ${m1(s.pitch)} mm apart. Main seam: ${g.holes.length} round holes on each panel. Edge rows: ${g.rowS.length} slits on the sole panel, ${g.rowC.length} on the crown panel.`]);
+ list('What the size rests on',[`Allowed head size: ${m1(s.hl)} mm heel to toe, ${m1(s.hd)} mm face to back, ${m1(s.hh)} mm tall.`,'Estimated, not published. The defaults were scaled from a photo of a Spider Tour X beside a golf ball, and checked against the shaft in a face-on photo. Allow 3 mm either way.','Shape and closure: product photos of the stock Spider Tour X cover.']);
+ list('Measure your putter before cutting',['Use calipers or a ruler and two books. If a size is more than 3 mm larger or smaller, change it in the designer and print again.',`Neck: the gap from the center line to the near side of the neck should be more than ${m1(g.f+1)} mm, so the flap passes beside it.`]);
+ list('Skiving, all on the wrong side',SKIVE(s));
+ list('Test in scrap first',['Magnets: set both discs in scrap with one layer of leather and one of lining between them. Check the hold, and that the north and south sides face.','Edge: fold, clip and stitch the inside curve where the flap begins. It is the tightest spot on the cover.','Fit: sew the two leather panels and try them on the putter before making the lining.']);
+ out.push({t:'Cover',ops:c,PW,PH});
+ const page=(t,sub,ops,xs)=>{const o=[t_(13,PH-14,t,13,{b:1}),t_(13,PH-19.5,sub,8.5,{f:GR})];const Y=ops.filter(q=>q.k=='p').flatMap(q=>q.d.map(v=>v[1])),h=Math.max(...Y)-Math.min(...Y),dy=(PH-24-h)/2-Math.min(...Y);
+  o.push(...shift(ops,xs||PW/2,Math.max(9-Math.min(...Y),dy)));o.push(p_(rect(PW-43,13,30,30),{s:BK,w:.25,c:1}),t_(PW-28,27,'30 mm check',7,{a:'c'}));out.push({t,ops:o,PW,PH})};
+ const sub='Solid: cut. Red dashes: fold. Dots and slits: punch from this side. Shaded: skive the wrong side. Red rings: every 10th hole from center rear.';
+ page('Sole panel with flap',sub,panel(s,g,'S'),86);
+ const cr=panel(s,g,'C'),y0=-g.ys/2-55;page('Crown panel and magnet carriers',sub,[...cr,...shift(carrier(s,g),-30,y0+20),...shift(carrier(s,g),12,y0+20),t_(-9,y0,'Magnet carriers: cut 2 in the same leather',9,{a:'c'})],86);
+ const ls='Solid: cut. Dashes: stitch or fold line. The outside edge folds under 6 mm. The rest is a 6 mm seam. Any stretch runs across.';
+ page('Sole lining',ls,lining(s,g,'S'),86);page('Crown lining',ls,lining(s,g,'C'),86);
+ const st=steps(s,g);for(let i=0;i<st.length;i+=4)out.push({t:'Assembly',PW,PH,ops:stepPage(st.slice(i,i+4),i,PW,PH)});
+ return out}
+function stepPage(st,i0,PW,PH){const o=[t_(13,PH-14,'Assembly order',14,{b:1}),t_(PW-13,PH-14,'Blue marks the work in each step. Pale leather is the wrong side.',8,{f:GR,a:'r'})],cw=(PW-13*2-5)/2,k=cw/100;
+ st.forEach((q,i)=>{const x=13+(i%2)*(cw+5),y=PH-22-(i>>1)*126;o.push(p_(rect(x,y-80*k,cw,80*k),{s:'#c9bdbd',w:.25,c:1}),...place(q.ops,k,x,y-80*k),t_(x,y-80*k-6,`${i0+i+1}. ${q.t}`,10.5,{b:1}));
+  const w=[''];for(const r of q.d.split(' '))(w.at(-1)+' '+r).length<62?w.push((w.pop()+' '+r).trim()):w.push(r);w.forEach((r,j)=>o.push(t_(x,y-80*k-11-j*4,r,8.3)))});return o}
+function cutSVG(s,g){const a=[panel(s,g,'S',{skive:0,text:0,lab:0}),panel(s,g,'C',{skive:0,text:0,lab:0}),carrier(s,g),carrier(s,g),lining(s,g,'S',0),lining(s,g,'C',0)];let x=8,H=0;const o=[];
+ for(const p of a){const q=p.flatMap(v=>v.k=='p'?v.d:[]),x0=Math.min(...q.map(v=>v[0])),y0=Math.min(...q.map(v=>v[1]));o.push(...shift(p,x-x0,8-y0));x+=Math.max(...q.map(v=>v[0]))-x0+8;H=Math.max(H,Math.max(...q.map(v=>v[1]))-y0+16)}
+ return`<svg xmlns="http://www.w3.org/2000/svg" width="${m1(x)}mm" height="${m1(H)}mm" viewBox="0 0 ${m1(x)} ${m1(H)}">${toSVG(o,H)}</svg>`}
+const dxfLeather=(s,g)=>dxf([...['S','C'].map(q=>({ring:g['cut'+q],holes:[...g.holes.map(p=>({k:'c',x:p[0],y:p[1],d:.8})),...slitL(g['row'+q],s).map(d=>({k:'l',d}))]})),...[0,1].map(()=>({ring:rect(-g.car[0]/2,-g.car[1]/2,...g.car),holes:[{k:'c',x:0,y:0,d:g.hole}]}))],1);
+const dxfLining=(s,g)=>dxf(['S','C'].map(q=>({ring:g['lcut'+q],holes:[]})),0);
+// ---------- assembly drawings, 100 x 80 units each, made from the pattern outlines ----------
+function steps(s,g){const L=s.col,N=s.lcol,D='#00000066',A=[],W=g.w/2,st=c=>({s:c,w:1.1}),
+ full=(q,f,o={})=>[p_(g['cut'+q],{f,s:D,w:.5,c:1,...o})],fin=(q,f,o={})=>[p_(g['fin'+q],{f,s:D,w:.5,c:1,...o})],lin=(q,f=N)=>[p_(g['lcut'+q],{f,s:D,w:.5,c:1})],
+ ln=(a,c=BL,w=1.6)=>a.slice(1).map((b,i)=>p_([[a[i][0]+(b[0]-a[i][0])*.18,a[i][1]+(b[1]-a[i][1])*.18],[b[0]-(b[0]-a[i][0])*.18,b[1]-(b[1]-a[i][1])*.18]],{s:c,w})),
+ lab=(x,y,t,o={})=>t_(x,y,t,7.5,{f:BK,...o}),lead=(x,y,X,Y)=>p_([[x,y],[X,Y]],{s:BK,w:.25}),
+ arrow=(a,b)=>{const t=Math.atan2(b[1]-a[1],b[0]-a[0]),h=2.6,e=[b[0]-Math.cos(t)*h,b[1]-Math.sin(t)*h];return[p_([a,e],{s:BL,w:1.1}),p_([b,[b[0]-h*1.3*Math.cos(t-.5),b[1]-h*1.3*Math.sin(t-.5)],[b[0]-h*1.3*Math.cos(t+.5),b[1]-h*1.3*Math.sin(t+.5)]],{f:BL,c:1})]},
+ disc=(y,f='#c8ccd2')=>[o_(0,y,s.disc/2,{f,s:BL,w:1.2})],car=(y,f='#dcbdae')=>[p_(rect(-g.car[0]/2,y-g.car[1]/2,...g.car),{f,s:BL,w:1.1,c:1}),...disc(y)],K=.33,mid=(76-K*(g.Y+11))/2+2,add=(t,d,...ops)=>A.push({t,d,ops:ops.flat(3)});
+ const rowW=q=>ln(g['row'+q],'#ffffffb0',.9);
+ add('Cut, mark and punch','Cut every piece. Punch the round holes for the hidden main seam and the slanted slits for the visible edge row, all from the grain side. Do not punch the turn-ins. You will open those holes with an awl once they are folded.',
+  place([...full('S',L),...rowW('S')],K*.86,19,mid+3),place([...full('C',L),...rowW('C')],K*.72,56,mid+34),place(lin('S'),.19,85,mid+27),place(lin('C'),.19,85,mid+3),place([...carrier(s,g).map(o=>({...o,f:o.k=='o'?'#faf7f5':L}))],K*.86,51,mid+13),place([...carrier(s,g).map(o=>({...o,f:o.k=='o'?'#faf7f5':L}))],K*.86,63,mid+13),
+  [o_(51,mid+4.5,3.3,{f:'#c8ccd2',s:D,w:.2}),o_(63,mid+4.5,3.3,{f:'#c8ccd2',s:D,w:.2}),lab(57,mid+20.5,'Carriers and magnets',{a:'c'}),lab(85,mid+68,'Linings',{a:'c'}),lab(57,mid+64,'Crown panel',{a:'c'}),lab(20,mid-2,'Sole panel',{a:'c'})]);
+ add('Skive the edges',`On the wrong side, thin the ${s.turn} mm turn-ins to 0.5 to 0.6 mm. Along the main seam leave 0.9 mm at the holes and taper to 0.6 mm at the cut edge. Feather the outer 3 mm of the carriers.`,
+  place([...full('S','#a9cdf0'),...fin('S',PALE)],K,28,mid+3),place([...full('C','#a9cdf0'),...fin('C',PALE)],K,72,mid+16),[lab(72,mid+54,'Turn-in',{a:'c'}),lead(72,mid+53,72,mid+16+K*(g.c0+4)),lab(72,mid+6,'Main seam edge',{a:'c'}),lead(72,mid+9,72,mid+15.5)]);
+ add('Set the magnets',`Center a carrier on the wrong side of each panel, with the middle of its hole ${m1(g.mg)} mm from the fold line, and glue it down. Before gluing the discs in, hold them together through the leather and mark the sides that pull. Get this wrong and the flap will push itself open.`,
+  place([...full('S',PALE),...car(g.ym)],K*.78,17,mid+8),place([...full('C',PALE),...car(g.cm)],K*.78,53,mid+18),
+  [lab(86,mid+44,'Section',{a:'c',b:1}),p_(rect(76,mid+34,20,2),{f:L,c:1}),p_(rect(76,mid+31.8,4,2),{f:'#b06a5e',c:1}),p_(rect(92,mid+31.8,4,2),{f:'#b06a5e',c:1}),p_(rect(80.6,mid+31.8,10.8,2),{f:'#aab0b8',c:1}),lab(86,mid+37.5,'Leather',{a:'c'}),lab(86,mid+27,'Disc in its carrier',{a:'c'})]);
+ const face=q=>[...full('S',L),...full('C',PALE)];
+ add('Sew the main seam','Put the grain sides together and match the center rear marks, then the red rings. Start in the last hole at one mouth corner, backstitch two holes, and saddle stitch round to the other corner with the polyester thread. Backstitch again. The flap stays free.',
+  place([...full('S',L),...rowW('S'),...full('C',PALE),...ln(g.holes)],K*1.05,50,mid+1),[lab(80,mid+16,'Crown panel,'),lab(80,mid+12.5,'wrong side'),lab(63,mid+62,'Flap, grain side')]);
+ const nt=[];for(const m of[-1,1])for(let a=12;a<90;a+=19){const t=a*PI/180,c=[m*(W-g.R),g.R],r=g.R+s.allow+.6,q=.045;nt.push(p_([[c[0]+m*r*Math.sin(t-q),c[1]-r*Math.cos(t-q)],[c[0]+m*(g.R+1.2)*Math.sin(t),c[1]-(g.R+1.2)*Math.cos(t)],[c[0]+m*r*Math.sin(t+q),c[1]-r*Math.cos(t+q)]],{f:'#faf7f5',s:BL,w:.7}))}
+ add('Snip, notch and turn','Snip to 1 mm short of each mouth corner. Cut small V-notches round the two rear curves, 1 mm short of the stitches. Press the seam open and turn the cover right side out through the mouth. Shape the corners over a dowel.',
+  place([...full('S',L),...full('C',PALE),...nt,...[-1,1].map(m=>p_([[m*(W+1),g.ys],[m*(W+7),g.ys+1]],{s:BL,w:1.6}))],K,27,mid+3),place([...fin('S',L),...fin('C',L),p_(g.edgeC,{s:'#ffffff80',w:.6})],K,77,mid+3),arrow([46,mid+20],[58,mid+20]));
+ add('Try it on, then turn in the edges',`Slide it onto the putter now, while it is easy to alter. Then trim the pointed crown corners, clip the inside curves every 3 to 4 mm, notch the outside corners, and glue the ${s.turn} mm turn-ins to the wrong side. The flap turn-in folds over the carrier.`,
+  place([...fin('S',PALE),p_([...g.edgeS,...outline(g.vS.slice(1,-1),{E:-s.turn},false).reverse()],{f:L,s:BL,w:.9,c:1}),...disc(g.ym),...fin('C',L),p_(g.edgeC,{s:BL,w:1.6})],K*1.05,40,mid+1),[lab(66,mid+50,'Clip the inside curve'),lead(65.5,mid+51,46.8,mid+1+K*1.05*(g.yC-3)),lab(66,mid+64,'Wrong side of the flap')]);
+ add('Sew the lining','Put the soft sides together and sew the curved seam 6 mm in, from corner to corner. Snip to the corners. Leave it inside out. Fold the free edges under 6 mm, clipping the inside curves, and glue the folds lightly.',
+  place([...lin('S',mix(N,'#ffffff',.25)),...lin('C',mix(N,'#ffffff',.45)),...ln(walk(g.lseam,Array.from({length:44},(_,i)=>cum(g.lseam).at(-1)*i/43)))],K*1.05,40,mid+2),[lab(66,mid+20,'Wrong side out'),lab(66,mid+62,'Folds under all round'),lead(65.5,mid+63,46.5,mid+58)]);
+ add('Drop the lining in','Push the lining into the cover, wrong side to leather. Line it up at the two corners and the flap end, 1 mm inside the leather edge. Glue only the flap and the outer 8 mm of the mouth. Leave the rest loose.',
+  place([...fin('S',L),p_(g.lfinS,{f:N,c:1}),...fin('C',L),p_(g.edgeC,{s:'#ffffff80',w:.6})],K*1.05,28,mid+1),arrow([60,mid+58],[42,mid+44]),
+  [lab(78,mid+40,'Section at the edge',{a:'c',b:1}),p_([[60,mid+28],[95,mid+28]],{s:L,w:2}),p_([[95,mid+27.9],[96.2,mid+26.4],[95,mid+25]],{s:L,w:1.4}),p_([[95,mid+25.2],[82,mid+25.2]],{s:L,w:1.1}),p_([[60,mid+23.2],[93,mid+23.2]],{s:N,w:1.3}),p_([[93,mid+23.3],[93.6,mid+24],[84,mid+24.3]],{s:N,w:.7}),p_([[89.5,mid+31],[89.5,mid+20]],{s:BL,w:.8}),lab(60,mid+31.5,'Leather'),lab(60,mid+18.5,'Lining'),lab(89.5,mid+16,'Edge row',{a:'c',f:BL})]);
+ add('Stitch the edge rows','Open each hole through the turn-in and lining with a fine awl. Stitch the sole panel from one corner, round the flap, to the other corner. Then stitch the crown mouth with the flap held back. Use the linen thread. Finish with backstitches and a tiny dab of glue, and bury the ends.',
+  place([...fin('S',N),...ln(g.rowS),...fin('C',L),...ln(g.rowC)],K*1.05,40,mid+1),[lab(66,mid+62,'Row 1, round the flap'),lead(65.5,mid+63,45,mid+58),lab(66,mid+20,'Row 2, crown mouth'),lead(65.5,mid+21,53,mid+1+K*1.05*(g.c0+4))]);
+ const bk=[...fin('S',L,{d:outline([[W,0,g.R,'U'],[W,g.yF+4,6,'E'],[-W,g.yF+4,6,'E'],[-W,0,g.R,'U']],{})}),p_([[-W+1,g.ys],...g.edgeC.slice().reverse(),[W-1,g.ys+3],[W-4,g.yF+2],[-W+4,g.yF+2]],{f:N,c:1})],fl=g.finS.filter(p=>p[1]>g.yh).map(([x,y])=>[x,y>g.yF?2*g.yF+6-y+20:y]);
+ const FY=y=>g.cE+(g.Y-y),flp=outline([[W-2,g.yF+4,4,'E'],[-W+2,g.yF+4,4,'E'],[-W+2,g.yF-5,6,'E'],[-g.f,g.yF-19,10,'E'],[-g.f,g.cE,8,'E'],[g.f,g.cE,8,'E'],[g.f,g.yF-19,10,'E'],[W-2,g.yF-5,6,'E']],{});
+ add('Tack the lining and close','Catch the lining seam to the rear seam with two or three hidden stitches, so the lining stays in when the putter comes out. Fold the flap over the face and onto the crown. The magnets should pull it into place.',
+  place([...bk,...ln(g.rowC,'#ffffffb0',.9),p_(flp,{f:mix(L,'#ffffff',.07),s:D,w:.6,c:1}),...ln(row(outline([[-W+5,g.yF-7,0,'E'],[-g.f+3,g.yF-20.5,10,'E'],[-g.f+3,g.cE+3,5,'E'],[g.f-3,g.cE+3,5,'E'],[g.f-3,g.yF-20.5,10,'E'],[W-5,g.yF-7,0,'E']],{},false),3),'#ffffffb0',.9)],.58,50,9),[lab(50,3.5,'Finished cover, crown side',{a:'c'})]);
+ return A}
+
+// ---------- 3D: the panels wrapped round a model of the putter ----------
+function make3D(){const T=THREE,box=$('view'),rn=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});rn.outputEncoding=T.sRGBEncoding;rn.toneMapping=T.ACESFilmicToneMapping;rn.toneMappingExposure=.8;rn.setPixelRatio(Math.min(2,devicePixelRatio));rn.shadowMap.enabled=true;rn.shadowMap.type=T.PCFSoftShadowMap;box.prepend(rn.domElement);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(24,1,10,3000),root=new T.Group(),spin=new T.Group();spin.add(root);sc.add(spin);
+ {const e=new T.Scene();e.background=new T.Color('#4a4446');const pl=(c,w,h,p)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:2}));m.material.color.multiplyScalar(p[3]);m.position.set(p[0],p[1],p[2]);m.lookAt(0,0,0);e.add(m)};
+  pl('#fff',8,6,[-5,8,4,2.6]);pl('#fff',3,9,[9,3,3,1.7]);pl('#fff',12,3,[0,4,-9,.9]);pl('#2b2527',20,20,[0,-8,0,1]);const pm=new T.PMREMGenerator(rn);sc.environment=pm.fromScene(e,.04).texture}
+ const key=new T.DirectionalLight(0xfff8f0,1.5);key.position.set(-150,250,330);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:50,far:800});key.shadow.normalBias=.9;key.shadow.radius=4;sc.add(key);
+ // pebbled grain, one tile, drawn from random cells
+ const grain=(()=>{const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n);let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,G=22,P=Array.from({length:G*G},(_,i)=>[(i%G+rnd())*n/G,((i/G|0)+rnd())*n/G]);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){let a=1e9,b=1e9;const gx=i*G/n|0,gy=j*G/n|0;for(let u=-2;u<=2;u++)for(let v=-2;v<=2;v++){const p=P[(gy+v+G)%G*G+(gx+u+G)%G];let dx=Math.abs(p[0]-i),dy=Math.abs(p[1]-j);dx=Math.min(dx,n-dx);dy=Math.min(dy,n-dy);const d=Math.hypot(dx,dy);if(d<a){b=a;a=d}else if(d<b)b=d}
+   const v=120+Math.min(1,(b-a)/4.2)*105+rnd()*14,k=(j*n+i)*4;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255}x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t})();
+ const M={lea:new T.MeshStandardMaterial({bumpMap:grain,bumpScale:.22,roughness:.52,side:2}),lin:new T.MeshStandardMaterial({roughness:.97,side:2,envMapIntensity:.5}),thr:new T.MeshStandardMaterial({roughness:.6}),
+  body:new T.MeshStandardMaterial({color:'#37312f',metalness:.65,roughness:.42}),dark:new T.MeshStandardMaterial({color:'#2e2a2a',metalness:.7,roughness:.45}),white:new T.MeshStandardMaterial({color:'#eceef0',roughness:.35}),blk:new T.MeshStandardMaterial({color:'#0c0c0d',roughness:.25,metalness:.3}),shaft:new T.MeshStandardMaterial({color:'#121213',metalness:.75,roughness:.2}),sole:new T.MeshStandardMaterial({color:'#1d2735',roughness:.4,metalness:.3}),steel:new T.MeshStandardMaterial({color:'#b9bcc0',metalness:.95,roughness:.25})};
+ const sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)},lp=(a,b,t)=>a+(b-a)*t;let view='on',yaw=0,pit=0,zoom=1,g=null;
+ const mesh=(geo,m,sh=1)=>{const q=new T.Mesh(geo,m);q.castShadow=q.receiveShadow=!!sh;root.add(q);return q};
+ function shapes(s,g){const W=g.w/2,R=g.R,ct=z=>s.hh*(1+.36*z/s.hd),zr=-s.hd-5,A=[zr,8],zE=g.cE-g.yF;
+  const flapV=view=='open'?[[3,-2.2,5],[60,2,60],[3+g.Y-g.yF,30,0]]:[[3,-2.2,5],[3,s.hh+3,5],[-27,ct(-27)+3.4,20],[-37,ct(-37)+5.2,20],[zE,ct(zE)+5,0]];
+  const mk=(v,anch,Ys)=>{const p=outline(v.map(q=>[...q,'U']),{U:0},false),c=cum(p),near=a=>{let m=1e9,k=0;p.forEach((q,i)=>{const d=Math.hypot(q[0]-a[0],q[1]-a[1]);if(d<m){m=d;k=i}});return c[k]},S=[0,...anch.map(near),c.at(-1)];
+   return Y=>{let i=0;while(i<Ys.length-2&&Y>Ys[i+1])i++;const a=lp(S[i],S[i+1],(Y-Ys[i])/(Ys[i+1]-Ys[i])),[q,r]=walk(p,[Math.max(0,a-.6),Math.min(S.at(-1),a+.6)]),l=Math.hypot(r[0]-q[0],r[1]-q[1])||1;return[(q[0]+r[0])/2,(q[1]+r[1])/2,(r[0]-q[0])/l,(r[1]-q[1])/l]}};
+  const PS=view=='open'?mk([[...A,0],[zr+.5,-2.2,4],...flapV],[[3,-2.2]],[0,g.yF,g.Y]):mk([[...A,0],[zr+.5,-2.2,4],...flapV],[[3,-2.2],[3,s.hh+3]],[0,g.yF,g.yC,g.Y]),PC=mk([[...A,0],[zr+.5,ct(zr)+2.2,5],[0,s.hh+2.2,0]],[],[0,g.yF]);
+  const P=(q,X,Y)=>{const S=q=='S',[z,y,tz,ty]=(S?PS:PC)(Y),ax=Math.abs(X),qx=ax-(W-R),qy=R-Y,d=R-(Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)),u=clamp(1-d/19,0,1),c=1-Math.pow(1-Math.pow(u,2.5),1/2.5),
+   zs=zr+(s.hd+6.5)*Y/g.yF,ys=ct(Math.min(0,zs))/2+.6,k=sm(g.ys-1,g.yF+3,Y),I=S?1:-1,H=view=='open'?7:12;
+   const tzz=lp(zs,z-ty*I*H,k),tyy=lp(ys,y+tz*I*H,k),cf=c*(1-(S?.62:.0)*sm(g.ys,g.yC,Y)),wob=.35*Math.sin(X*.13+Y*.09)*Math.sin(Y*.07-X*.05)*(1-u);
+   P.c=cf;return[X*(1-.05*sm(18,W,ax)),lp(y,tyy,cf)+wob*(S?-1:1),lp(z,tzz,cf)]};return P}
+ function cover(s,g){const P=shapes(s,g),W=g.w/2;M.lea.color.set(s.col).convertSRGBToLinear();M.lin.color.set(s.lcol).convertSRGBToLinear();M.thr.color.set(s.thread).convertSRGBToLinear().multiplyScalar(.72);
+  const see=view=='see';M.lea.transparent=see;M.lea.opacity=see?.35:1;M.lea.depthWrite=!see;M.lin.transparent=see;M.lin.opacity=see?.12:1;M.lin.depthWrite=!see;M.lea.needsUpdate=M.lin.needsUpdate=true;if(see)for(const[q,Y,k]of[['S',g.ym,-1],['C',g.cm,-1]]){const a=P(q,0,Y),b=P(q,0,Y+1),m=mesh(new T.CylinderGeometry(s.disc/2,s.disc/2,1.5,48),M.steel);m.position.set(a[0],a[1]-.9,a[2]);m.rotation.x=-Math.atan2(b[1]-a[1],b[2]-a[2])*(q=='S'?1:1)}
+  const half=g.finS.filter((p,i)=>i<g.finS.length/2);let rs=g.finS.slice(g.finS.findIndex(p=>p[0]>0&&p[1]<.01&&p[0]>W-g.R-.1));const i0=rs.findIndex(p=>p[0]<g.f-7&&p[1]>g.Y-1);rs=rs.slice(0,i0<0?rs.length:i0+1);
+  const hx=Y=>{for(let i=1;i<rs.length;i++)if(rs[i][1]>=Y-1e-6){const a=rs[i-1],b=rs[i];return b[1]-a[1]<1e-6?a[0]:lp(a[0],b[0],clamp((Y-a[1])/(b[1]-a[1]),0,1))}return g.f-8};
+  const top=X=>{const e=g.edgeC;for(let i=1;i<e.length;i++)if(e[i][0]<=X+1e-6){const a=e[i-1],b=e[i];return a[0]-b[0]<1e-6?b[1]:lp(a[1],b[1],(a[0]-X)/(a[0]-b[0]))}return e.at(-1)[1]},bot=X=>{const q=Math.abs(X)-(W-g.R);return q>0?g.R-Math.sqrt(Math.max(0,g.R**2-q*q)):0};
+  const build=(q,nr,nc,f)=>{const pos=[],uv=[],ix=[],cc=[];for(let i=0;i<=nr;i++)for(let j=0;j<=nc;j++){const[X,Y]=f(i/nr,j/nc);pos.push(...P(q,X,Y));cc.push(Math.max(P.c**3,sm(W-13,W-3,Math.abs(X))));uv.push(X/30,Y/30)}
+   for(let i=0;i<nr;i++)for(let j=0;j<nc;j++){const a=i*(nc+1)+j,b=a+nc+1;q=='S'?ix.push(a,b,a+1,b,b+1,a+1):ix.push(a,a+1,b,b,a+1,b+1)}
+   const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(pos,3));G.setAttribute('uv',new T.Float32BufferAttribute(uv,2));G.setIndex(ix);G.computeVertexNormals();mesh(G,M.lea);
+   const n=G.attributes.normal.array,sg=q=='S'?1:-1;let cy=0;const inn=pos.map((v,i)=>{const k=cc[i/3|0];return v+(i%3?n[i]*(1-k)*1.9:n[i]*(1-k)*1.9-Math.sign(v)*k*1.9)});const G2=new T.BufferGeometry();G2.setAttribute('position',new T.Float32BufferAttribute(inn,3));G2.setIndex(ix);G2.computeVertexNormals();mesh(G2,M.lin);
+   // the turned edge: a rounded rim between the outside and the lining
+   const E=[];if(q=='S'){const r0=Math.ceil(nr*.0);for(let i=0;i<=nr;i++)if(f(i/nr,0)[1]>=g.ys-.5)E.push(i*(nc+1));for(let j=1;j<nc;j++)E.push(nr*(nc+1)+j);for(let i=nr;i>=0;i--)if(f(i/nr,0)[1]>=g.ys-.5)E.push(i*(nc+1)+nc)}else for(let j=0;j<=nc;j++)E.push(nr*(nc+1)+j);
+   const rp=[],ri=[],K=6;E.forEach((k,m)=>{const a=[0,1,2].map(t=>pos[3*k+t]),b=[0,1,2].map(t=>inn[3*k+t]),pv=E[Math.max(0,m-1)],nx=E[Math.min(E.length-1,m+1)],t=[0,1,2].map(t=>pos[3*nx+t]-pos[3*pv+t]),N=[0,1,2].map(t=>n[3*k+t]*dir(q)),o=[t[1]*N[2]-t[2]*N[1],t[2]*N[0]-t[0]*N[2],t[0]*N[1]-t[1]*N[0]],l=Math.hypot(...o)||1,sgn=q=='S'?1:1;
+    // point the bulge away from the panel
+    const inside=q=='S'?(m<E.length/3?1:m>E.length*2/3?-1:nc+1&&-(nc+1)):-(nc+1),pi=[0,1,2].map(t=>pos[3*(k+inside)+t]-a[t]),dt=o[0]*pi[0]+o[1]*pi[1]+o[2]*pi[2],w=dt>0?-1:1;
+    for(let h=0;h<=K;h++){const f=h/K,bl=Math.sin(f*PI)*.95*w;for(let t=0;t<3;t++)rp.push(lp(a[t],b[t],f)+o[t]/l*bl)}
+    if(m)for(let h=0;h<K;h++){const A=(m-1)*(K+1)+h,B=A+K+1;ri.push(A,B,A+1,B,B+1,A+1)}});
+   const G3=new T.BufferGeometry();G3.setAttribute('position',new T.Float32BufferAttribute(rp,3));G3.setAttribute('uv',new T.Float32BufferAttribute(rp.filter((_,i)=>i%3!=1).map(v=>v/30),2));G3.setIndex(ri);G3.computeVertexNormals();mesh(G3,M.lea)};
+  const dir=q=>-1;
+  // rows bunch up where the outline turns, so the corners stay smooth
+  const ys=[...new Set([...rs.map(p=>p[1]),...Array.from({length:90},(_,i)=>g.Y*i/89)].map(v=>+v.toFixed(2)))].sort((a,b)=>a-b).filter((v,i,a)=>!i||v-a[i-1]>.12||i==a.length-1);
+  build('S',ys.length-1,56,(i,j)=>{const Y=ys[Math.round(i*(ys.length-1))],u=j*2-1,w=Math.sin(u*PI/2)*.35+u*.65;return[hx(Y)*w,Y]});
+  build('C',70,96,(i,j)=>{const u=j*2-1,X=(W-.02)*(Math.sin(u*PI/2)*.5+u*.5),a=bot(X),v=Math.sin(i*PI/2-PI/2)+1;return[X,lp(a,top(X),i*.6+v*.4)]});
+  // stitches
+  const sph=new T.SphereGeometry(1,10,8),st=[];for(const q of['S','C']){const r=g['row'+q];for(let i=1;i<r.length;i++){const a=P(q,...r[i-1]),b=P(q,...r[i]),m=[(r[i][0]+r[i-1][0])/2,(r[i][1]+r[i-1][1])/2],e=.4,n=new T.Vector3(...P(q,m[0]+e,m[1])).sub(new T.Vector3(...P(q,m[0]-e,m[1]))).cross(new T.Vector3(...P(q,m[0],m[1]+e)).sub(new T.Vector3(...P(q,m[0],m[1]-e)))).normalize().multiplyScalar(q=='S'?1:-1);st.push([new T.Vector3(...a),new T.Vector3(...b),n])}}
+  const im=new T.InstancedMesh(sph,M.thr,st.length),m4=new T.Matrix4(),q4=new T.Quaternion();st.forEach(([a,b,n],i)=>{const d=b.clone().sub(a).normalize().applyAxisAngle(n,-.24),z=new T.Vector3().crossVectors(d,n),R=new T.Matrix4().makeBasis(d,n,z);q4.setFromRotationMatrix(R);m4.compose(a.add(b).multiplyScalar(.5).addScaledVector(n,.12),q4,new T.Vector3(s.pitch*.44,s.tw*.62,s.tw*.62));im.setMatrixAt(i,m4)});im.castShadow=true;im.frustumCulled=false;root.add(im)}
+ // the putter, traced from the top and face photos: [depth, toe-heel] as fractions of the head size
+ function putter(s){const X=s.hl,Z=s.hd,Hh=s.hh,V=a=>a.map(([d,b])=>new T.Vector2(b*X,d*Z)),mir=a=>[...a,...a.slice().reverse().map(([d,b])=>[d,-b])],
+   slab=(o,h,m,{y=0,bev=1.2,holes=[],slope=.36}={})=>{const S=new T.Shape(V(o));for(const k of holes)S.holes.push(new T.Path(V(k)));const G=new T.ExtrudeGeometry(S,{depth:h-2*bev,bevelThickness:bev,bevelSize:bev,bevelOffset:-bev,bevelSegments:4,curveSegments:8}),p=G.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),d=p.getY(i),v=p.getZ(i)+bev+y;p.setXYZ(i,x,v*(1-slope*d/Z*(v>3?1:v/3)),-d)}G.computeVertexNormals();return mesh(G,m)};
+  const curve=(P,n=10)=>new T.CatmullRomCurve3(P.map(p=>new T.Vector3(p[0],p[1],0)),false,'centripetal').getPoints(P.length*n).map(v=>[v.x,v.y]);
+  const side=[[0,-.45],...curve([[.03,-.468],[.12,-.492],[.224,-.5],[.42,-.478],[.64,-.4],[.985,-.243]]),[1,-.22]],win=[...curve([[.16,-.42],[.26,-.425],[.45,-.385],[.575,-.33]],6),[.578,-.315],[.5,-.257],[.16,-.257]];
+  const arc=Array.from({length:17},(_,i)=>{const t=-1+i/8;return[.753+.11*t*t,.2*t]}),rear=[...arc,[.93,.17],[.945,.15],[.945,-.15],[.93,-.17]];
+  slab(mir(side),Hh,M.body,{holes:[win,win.map(([d,b])=>[d,-b]),rear]});
+  slab([[.02,-.252],[.49,-.252],[.7,-.29],[.7,.29],[.49,.252],[.02,.252]],3,M.sole,{y:1,bev:.3,slope:0});
+  for(const m of[-1,1]){slab([[.62,-.36],[.765,-.44],[.975,-.362],[.985,-.35],[.985,-.27],[.9,-.24]].map(([d,b])=>[d,b*m]),Hh*.42,M.dark,{bev:.8,slope:0});for(let i=0;i<9;i++){const q=mesh(new T.BoxGeometry(.5,.35,15),M.body);q.position.set(m*(.43-.0135*i)*X,Hh*.42+.05,-(.8+.004*i)*Z);q.rotation.y=m*.32}
+   const w=mesh(new T.CylinderGeometry(5.6,5.6,2,32),M.steel);w.position.set(m*.31*X,.6,-.78*Z);const w2=mesh(new T.CylinderGeometry(2.4,2.4,1,6),M.blk);w2.position.set(m*.31*X,-.3,-.78*Z)}
+  const wp=[[.004,-.113],[.46,-.113],[.72,-.257],...arc.map(([d,b])=>[d-.004,b]),[.72,.257],[.46,.113],[.004,.113]].filter(([d,b])=>1);slab(wp,1.2,M.white,{y:Hh-.7,bev:.25});
+  slab([[.006,-.006],[.745,-.006],[.745,.006],[.006,.006]],.5,M.blk,{y:Hh+.45,bev:.05});
+  // face insert with its grooves
+  const F=new T.Shape([[-.385,.3],[-.41,.72],[-.2,.9],[.2,.9],[.41,.72],[.385,.3],[.3,.14],[-.3,.14]].map(([a,b])=>new T.Vector2(a*X,b*Hh))),fr=(o,z,m)=>{const q=mesh(new T.ExtrudeGeometry(o,{depth:.3,bevelEnabled:false}),m);q.position.z=z;return q};const big=fr(F,.02,M.blk);big.scale.set(1.025,1.02,1);fr(F,.15,M.white);for(let i=0;i<9;i++){const q=mesh(new T.BoxGeometry(X*(.52-.012*Math.abs(i-4)),.55,.1),M.dark,0);q.position.set(-1,Hh*(.24+.068*i),.5)}
+  // neck and shaft, leaning 20 degrees toward the heel
+  const lean=20*PI/180,nx=.318*X,nz=-7,up=(h,z=0)=>new T.Vector3(nx+Math.tan(lean)*h,Hh*.86+h,nz+z),tube=(P,r,m,n=40)=>{if(P.length==2){const d=P[1].clone().sub(P[0]),q=mesh(new T.CylinderGeometry(r,r,d.length(),40),m);q.position.copy(P[0]).addScaledVector(d,.5);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return q}return mesh(new T.TubeGeometry(P.length>2?new T.CatmullRomCurve3(P,false,'centripetal'):new T.LineCurve3(...P),n,r,28),m)};
+  if(s.neck=='bend')tube([up(-3),up(14),up(34,3),up(56,15),up(80,18),up(300,18)],4.7,M.shaft,120);
+  else{const fz=s.neck=='plumb'?14:7;const G=new T.BoxGeometry(12,s.neck=='plumb'?24:22,11,1,6,1),q=mesh(G,M.body);q.position.copy(up(s.neck=='plumb'?9:8,s.neck=='plumb'?0:2));q.rotation.z=-lean;if(s.neck=='plumb'){const h=mesh(new T.BoxGeometry(12.5,11,25),M.body);h.position.copy(up(20,7));h.rotation.z=-lean}
+   tube([up(s.neck=='plumb'?14:15,fz),up(s.neck=='plumb'?30:27,fz)],6.6,M.body);tube([up(s.neck=='plumb'?30:27,fz),up(300,fz)],4.75,M.shaft)}}
+ function update(s,G,v){g=G;view=v;while(root.children.length){const q=root.children[0];q.geometry.dispose();root.remove(q)}if(v!='open')putter(s);else putter(s);if(v!='club')cover(s,G);root.position.set(0,-s.hh/2,s.hd/2);draw()}
+ function draw(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;rn.setSize(w,h,false);cam.aspect=w/h;const f=Math.max(1,.95*h/w)*(view=='open'?560:430)/zoom;cam.position.set(0,0,f);cam.lookAt(0,0,0);cam.updateProjectionMatrix();spin.rotation.set(pit,yaw,0,'XYZ');rn.render(sc,cam)}
+ let dr=null;rn.domElement.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY];rn.domElement.setPointerCapture(e.pointerId)});rn.domElement.addEventListener('pointermove',e=>{if(!dr)return;yaw+=(e.clientX-dr[0])*.009;pit=clamp(pit+(e.clientY-dr[1])*.009,-1.7,1.7);dr=[e.clientX,e.clientY];draw()});for(const n of['pointerup','pointercancel'])rn.domElement.addEventListener(n,()=>dr=null);
+ new ResizeObserver(draw).observe(box);
+ return{update,look(y,p){yaw=y;pit=p;draw()},zoom(k){zoom=clamp(zoom*k,.6,3);draw()}}}
+
+// ---------- screen ----------
+const LC=[['Deep burgundy','#6b1f2e'],['Black','#1e1c1d'],['Espresso','#3d2a22'],['Cognac','#9a5a30'],['Navy','#1f2c47'],['Forest','#24402f'],['Stone','#b3a899']],TC=[['Matching burgundy','#6e2433'],['Darker burgundy','#3f101a'],['Black','#141414'],['Cream','#e9dfc9'],['Old gold','#b08d45'],['Gray','#8d8a8a']],NC=[['Charcoal','#3a3436'],['Burgundy','#5a1c29'],['Black','#19181a'],['Camel','#a9835a'],['Dove gray','#a7a2a1']];
+const F=[{h2:'Your putter'},{p:'These sizes are estimates taken from photos. Measure yours and correct them.'},['hl','Heel to toe','The widest part of the head',75,115,.5],['hd','Face to back','',60,110,.5],['hh','Height','Sole to the top of the face',18,36,.5],{id:'neck',l:'Neck',o:NECK,n:'Changes the picture only'},{id:'ease',l:'Fit',o:EASE},{h2:'Look'},{h:'Leather',id:'col',sw:LC},{h:'Thread',id:'thread',sw:TC},{h:'Lining',id:'lcol',sw:NC},{h2:'Details'},['flap','Flap width','Has to pass beside the neck',28,48,1],['disc','Magnet diameter','1.5 mm thick, one pair',12,25,1],['pitch','Stitch spacing','',2.5,4,.05],{p:' ',id:'thrnote'},['tw','Thread thickness','',.35,1,.05],['lt','Leather thickness','',.8,2,.1]];
+let S={...DEF},D3=null,view='on';try{const v=JSON.parse(localStorage.getItem('puttercover'));if(v)S={...DEF,...v}}catch(e){}
+$('panel').innerHTML=F.map(c=>Array.isArray(c)?`<div class="f"><label for="${c[0]}">${c[1]}, mm${c[2]?`<small>${c[2]}</small>`:''}</label><input type="number" id="${c[0]}" min="${c[3]}" max="${c[4]}" step="${c[5]}"><input type="range" id="${c[0]}_r" aria-label="${c[1]}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></div>`:c.h2?`<h2>${c.h2}</h2>`:c.p?`<p${c.id?` id="${c.id}"`:''}>${c.p}</p>`:c.sw?`<h3>${c.h}</h3><div class="sw">${c.sw.map(([n,h])=>`<button data-k="${c.id}" data-c="${h}" title="${n}" aria-label="${n}" style="background:${h}"></button>`).join('')}</div>`:`<div class="f w"><label for="${c.id}">${c.l}${c.n?`<small>${c.n}</small>`:''}</label><select id="${c.id}">${Object.entries(c.o).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div>`).join('');
+const svgOf=(ops,w,h)=>`<svg viewBox="0 0 ${w} ${h}" role="img">${toSVG(ops,h)}</svg>`;
+function render(){const g=calc(S);for(const c of F)if(Array.isArray(c)){for(const i of[c[0],c[0]+'_r'])if(document.activeElement!=$(i)||i.endsWith('_r'))$(i).value=S[c[0]]}else if(c.o)$(c.id).value=S[c.id];
+ $('paper').value=S.paper;document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]==b.dataset.c));
+ $('fit').innerHTML=`<div><b>${EASE[S.ease][0]}</b>${m1(g.spare)} mm spare around the head</div><div><b>${m1(g.clear)} mm</b>between the flap and the neck, estimated</div><div><b>${m1(g.lap)} mm</b>flap overlap, one hidden magnet pair</div>`+g.warn.map(w=>`<p>${w}</p>`).join('');
+ $('thrnote').innerHTML='<strong>Thread</strong><br>'+THREAD(S,g).map(esc).join('<br>');
+ const W=g.w+30,H=g.Y+24,a=[...shift(panel(S,g,'S'),W/2,8),...shift(panel(S,g,'C'),W*1.5,8),...shift(carrier(S,g),W*1.5-22,H-40),...shift(carrier(S,g),W*1.5+22,H-40),t_(W*1.5,H-66,'Magnet carriers, cut 2',9,{a:'c'}),...shift(lining(S,g,'S'),W*2.5,8),...shift(lining(S,g,'C'),W*3.5,8)];$('flat').innerHTML=svgOf(a,W*4,H);
+ $('steps').innerHTML=steps(S,g).map((q,i)=>`<li>${svgOf(q.ops,100,80)}<h3>${i+1}. ${q.t}</h3><p>${q.d}</p></li>`).join('');
+ if(D3)D3.update(S,g,view);try{localStorage.setItem('puttercover',JSON.stringify(S))}catch(e){}}
+let rq=0;const set=o=>{Object.assign(S,o);cancelAnimationFrame(rq);rq=requestAnimationFrame(render)};
+$('panel').addEventListener('input',e=>{const k=e.target.id.replace(/_r$/,''),c=F.find(c=>c[0]==k);if(c){const v=+e.target.value;if(v>=c[3]&&v<=c[4])set({[k]:v})}else if(k in DEF)set({[k]:e.target.value})});
+$('panel').addEventListener('change',()=>{document.activeElement?.blur?.();render()});
+$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)set({[b.dataset.k]:b.dataset.c})});
+$('reset').addEventListener('click',()=>set({...DEF}));$('paper').addEventListener('change',e=>set({paper:e.target.value}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-go]').forEach(q=>q.setAttribute('aria-pressed',q==b));document.querySelectorAll('[data-in]').forEach(q=>q.hidden=q.dataset.in!=b.dataset.go);scrollTo(0,0)}));
+const VW={crown:[.42,.8],sole:[-.35,-1.05],face:[-.3,.22]};document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>D3?.look(...VW[b.dataset.v])));
+$('show').addEventListener('change',e=>{view=e.target.value;render()});$('zi').addEventListener('click',()=>D3?.zoom(1.2));$('zo').addEventListener('click',()=>D3?.zoom(1/1.2));
+let tt=0;const say=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),6000)};
+const TYPES={pdf:'application/pdf',svg:'image/svg+xml',dxf:'application/dxf'};
+function save(filename,data){const url=URL.createObjectURL(new Blob([data],{type:TYPES[filename.split('.').pop()]})),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);say(`Downloading ${filename}.`)}
+for(const i of['pdf1','pdf2'])$(i).addEventListener('click',()=>save('putter-cover-pattern.pdf',toPDF(sheets(S,calc(S)))));
+$('svg').addEventListener('click',()=>save('putter-cover-cut-file.svg',cutSVG(S,calc(S))));
+for(const[i,f,n]of[['dxfl',dxfLeather,'leather'],['dxfn',dxfLining,'lining']])$(i).addEventListener('click',()=>save(`putter-cover-${n}.dxf`,f(S,calc(S)).data));
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('Putter cover settings: '+JSON.stringify(S));say('Settings copied as text. Keep them in your notes in case you want to enter them again.')}catch(e){say('Copying is blocked in this view.')}});
+const start=d=>{if(d?.S)S={...DEF,...d.S};render();try{D3=make3D();$('load').remove();D3.look(...VW.crown);render()}catch(e){console.error(e);$('load').textContent='The 3D view needs WebGL. The pattern and steps still work.'}};
+start();
+window.PC={calc,sheets,toPDF,cutSVG,dxfLeather,dxfLining,DEF,get S(){return S},set,look:(...a)=>D3.look(...a),show(v){view=v;$('show').value=v;render()}};
+}
+</script></body></html>
