@@ -70,6 +70,7 @@ section{padding:36px 20px;border-top:1px solid var(--line)}
 #sheets svg{flex:none;width:min(420px,82vw);height:auto;background:#fff;box-shadow:0 0 0 1px var(--line);scroll-snap-align:start}
 @media(max-width:860px){#key{max-width:98px;font-size:12.5px;line-height:1.3;bottom:8px}main{grid-template-columns:minmax(0,1fr)}#stage{height:54vh;min-height:380px;z-index:3}#panel{border-left:0}#fit div{padding:8px 10px;font-size:13px}#fit b{font-size:17px}#fit i,#zoom{display:none}#bar{padding:8px 16px 0;gap:6px}#bar button,#bar select{padding:0 8px;font-size:15px}header{padding:12px 16px}header .row button{padding:0 11px}.seg{width:100%}.seg button{flex:1}#mini{padding:5px;bottom:8px;right:8px}#dim text{font-size:13px}#panel{padding:4px 16px 32px}}
 #fit i{font-style:normal}
+#shared{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 20px;background:var(--soft);border-bottom:1px solid var(--line);font-size:15px}#shared p{flex:1 1 260px;margin:0}
 .site{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;padding:6px 20px;background:#4a121f;color:#f6e6de}.site a{color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;font-size:16px}.site a:hover,.site [aria-current]{text-decoration:underline;text-underline-offset:3px}.site .home{font:400 21px Marcellus,Georgia,serif;margin-right:auto}
 @media(max-width:560px){.site{gap:0 18px}.site .home{width:100%}}
 .note{background:light-dark(#e8cdb4,#3a2a22);color:light-dark(#2a0f15,#f3e2d6);padding:10px 20px;font-size:15px}.note a{color:inherit}
@@ -77,7 +78,8 @@ h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;letter-spacing:0}
 </style></head><body>
 <nav class="site" aria-label="Site"><a class="home" href="../">Leather headcovers</a><a href="../driver/" aria-current=page>Driver</a><a href="../3-wood/">3-wood</a><a href="../hybrid/">Hybrid</a><a href="../putter/">Putter</a><a href="../wiki/">Wiki</a></nav>
 <p class="note">The club sizes here are estimates, and this cover has not been tested on a real club yet. <a href="../wiki/measure.html">Measure your own club</a>, then make a scrap version before you cut good leather.</p>
-<header><h1>Driver headcover designer</h1><nav class="seg" aria-label="View"><button data-go="design" aria-pressed="true">Design</button><button data-go="pattern" aria-pressed="false">Pattern</button><button data-go="assembly" aria-pressed="false">Assembly</button></nav><div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset</button><button id="pdf1" class="go">Download PDF</button></div></header>
+<header><h1>Driver headcover designer</h1><nav class="seg" aria-label="View"><button data-go="design" aria-pressed="true">Design</button><button data-go="pattern" aria-pressed="false">Pattern</button><button data-go="assembly" aria-pressed="false">Assembly</button></nav><div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset</button><button id="link">Copy link</button><button id="pdf1" class="go">Download PDF</button></div></header>
+<div id="shared" role="status" hidden><p>You are looking at a design someone shared. Your own design is still saved.</p><div class="row"><button id="shmine">Back to my design</button><button id="shkeep">Replace mine with this one</button></div></div>
 <main data-in="design">
 <div id="stage"><div class="row" id="bar"><button data-v="front">Front</button><button data-v="back">Back</button><button data-v="side">Side</button><button data-v="open">Opening</button><select id="xray" aria-label="What to show"><option value="on">On the club</option><option value="cut">Cut in half</option><option value="fit">Fit map</option><option value="see">See through</option><option value="club">Club only</option><option value="cover">Flat, off the club</option></select></div><div id="view"><div id="load">Loading the 3D view</div><svg id="dim" aria-hidden="true"></svg><div id="key"></div><div id="mini" aria-hidden="true"></div></div>
 <div id="fit" aria-live="polite"></div></div>
@@ -574,7 +576,7 @@ $('fit').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(
 let idle=0,raf=0;
 function sync(){$('cin').textContent=`Elastic ${r1(S.el)} mm on a ${r1(S.cw)} mm back. Cut each piece ${r1(S.el+2*S.allow)} mm.`;for(const k in CT){const c=CT[k],e=$(k);if(c.meas){if(document.activeElement!==e)e.value=S[k]||'';e.placeholder=`${Math.round(headGirth(S))} est.`;continue}if(c.chk)e.checked=S[k];else if(document.activeElement!==e||e.type!='number')e.value=S[k];if(c.min!=null)$(k+'_r').value=S[k];if(c.sw)$('sw_'+k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==S[k]))}
  $('sw_col2').style.display=S.two?'':'none';$('mpos').closest('.f').style.display=S.mplace=='custom'?'':'none';$('aoff').closest('.f').style.display=S.accent?'':'none';$('slit').closest('.f').style.display=S.hole=='french'?'':'none';$('eg').closest('.f').style.display=S.en=='2'?'':'none';$('paper').value=S.paper;$('undo').disabled=!past.length;$('redo').disabled=!next.length}
-function render(){raf=0;g=calc(S);sync();fitBar();if(three)three.update();mini();clearTimeout(idle);idle=setTimeout(flat,60);try{localStorage.setItem('headcover-driver',JSON.stringify({...S,ver:2}))}catch(e){}}
+function render(){raf=0;g=calc(S);sync();fitBar();if(three)three.update();mini();clearTimeout(idle);idle=setTimeout(flat,60);keep()}
 const ask=()=>{raf||=requestAnimationFrame(render)};
 let grp='',grpT=0;
 function set(o,key=''){const n=Date.now();if(!(key&&key==grp&&n-grpT<900)){past.push({...S});past.length>100&&past.shift()}grp=key;grpT=n;next=[];S=cinch(S,o);ask()}
@@ -957,9 +959,25 @@ normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2));}
  const zb=document.createElement('span');zb.className='row';zb.id='zoom';zb.innerHTML='<button aria-label="Zoom in" id="zi">+</button><button aria-label="Zoom out" id="zo">−</button>';$('bar').append(zb);for(const[i,k]of[['zi',.8],['zo',1.25]])$(i).addEventListener('click',()=>{zoom=clamp(zoom*k,.35,1.6);draw()});
  const vo=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(w&&h){rn.setSize(w,h,false);draw()}});vo.observe(box);
  return{rear,update,draw}}
+// ---------- share by link: the settings travel after the # in the address, so no server ever sees them. The paper size stays with whoever opens it
+const SITE='https://aiur55.github.io/golf-headcovers/driver/',KEYS=Object.keys(DEF).filter(k=>CT[k]),ISCOL=k=>!!CT[k].sw;let mine=null,hashT=0;
+const toHash=s=>'#v=1&'+new URLSearchParams(KEYS.map(k=>[k,typeof s[k]=='boolean'?+s[k]:ISCOL(k)?s[k].slice(1):s[k]]))+'&z=1';
+// null: no design in the address. '': a design link that lost its end on the way
+function fromHash(h){if(!h.startsWith('#v=1&'))return null;const q=new URLSearchParams(h.slice(1)),o={};if(q.get('z')!='1')return'';for(const k of KEYS){const v=q.get(k);if(v!==null)o[k]=ISCOL(k)?'#'+v:typeof DEF[k]=='number'?parseFloat(v):typeof DEF[k]=='boolean'?v=='1':v}return clean(o)}
+const address=h=>{try{history.replaceState(null,'',location.pathname+location.search+h)}catch(e){}};
+// a visitor's own saved design is never written over: while a shared one is open, changes go to the address and not to their saved copy
+function keep(){if(!mine){try{localStorage.setItem('headcover-driver',JSON.stringify({...S,ver:2}))}catch(e){}return}clearTimeout(hashT);hashT=setTimeout(()=>mine&&address(toHash(S)),400)}
+function openLink(own){const o=fromHash(location.hash);if(o===null)return;if(!o){address('');say('That link is incomplete, so the shared design could not be opened. Ask for it to be copied again.');return}
+ o.paper=S.paper;if(own&&toHash(S)!=toHash(DEF)&&toHash(S)!=toHash(o)){mine={...S};$('shared').hidden=false}else{address('');say('Shared design opened. Your changes are saved in this browser only.')}S=o}
+function endShared(){mine=null;clearTimeout(hashT);address('');$('shared').hidden=true}
+$('shmine').addEventListener('click',()=>{const o=mine;endShared();set({...o});say('Your own design is back.')});
+$('shkeep').addEventListener('click',()=>{past.push(mine);next=[];grp='';endShared();render();say('Saved. This is your design now.',1)});
+addEventListener('hashchange',()=>{if(fromHash(location.hash)!==null)location.reload()});
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}}
+$('link').addEventListener('click',async()=>{const ok=await copyText(SITE+toHash(S));$('link').focus();say(ok?'Link copied. Anyone who opens it sees this exact design.':'Copying is blocked in this view.')});
 function start(d={}){let v=d.S;if(!v)try{v=JSON.parse(localStorage.getItem('headcover-driver'))}catch(e){}if(v&&!d.S&&!(v.ver>=2)){v={...v}; // version 1 pages: move untouched sizes to the new defaults
   for(const[k,o]of Object.entries({cw:160.5,cc:164,cy:192,cd:72,slit:1.6}))if(v[k]===o)v[k]=DEF[k]}if(v&&v.ci===undefined&&v.cw&&Math.abs(v.el-v.cw*.652)<=1)v={...v,ci:DEF.ci,el:elOf(v.cw,DEF.ci)}; // the old automatic length: take the new, tighter cinch
- S=clean(v||{});past=(d.past||[]).map(clean);next=(d.next||[]).map(clean);g=calc(S);
+ S=clean(v||{});past=(d.past||[]).map(clean);next=(d.next||[]).map(clean);if(!d.S)openLink(!!v);g=calc(S);
  render();load3D().then(l=>{LIB=l;three=make3D();$('load').remove();render();}).catch(e=>{console.error(e);three=null;$('load').textContent='The 3D view needs WebGL, which this browser did not provide. The Pattern and Assembly views still work.'})}
 start();
 window.__t={jointY,dxfFile,benchInfo,bkey,calc,sized,fixFor,issues,classic,DEF,CT,steps,sheets,toPDF,cutSVG,get S(){return S}};
