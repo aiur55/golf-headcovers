@@ -417,9 +417,36 @@ function halfSheets(p,yj,PW,PH,M,m){ // both halves on one landscape page if the
  if(A.h<=LH-2*M&&xb+w<=LW-M&&free>=(rc>=30?42:50)){const o=[...A.ops(M-x0,M-A.y),...B.ops(xb-x0,M-B.y)],X=xb+2,W=LW-M-X;o.push(t_(X,LH-M-4,p.name,14,{b:1,f:BK}));let y=text(o,[p.cut],X,LH-M-9.5,rc>=30?W:W-34,8.5)-3;
   if(rc>=30){legend(o,X,y,W,top+2,2);const q=LW-M-30;o.push(t_(q,M+88,'Join the halves',9,{b:1,f:BK}));text(o,how.map((t,i)=>`${i+1}. ${t}`),q,M+83,31,7.5);o.push(...chk(q,M))}
   else{o.push(...chk(LW-M-30,LH-M-30),t_(X,y,'Join the halves',9,{b:1,f:BK}));text(o,how.map((t,i)=>`${i+1}. ${t}`),X,y-4.5,W-34,7.5)}
-  return[{PW:LW,PH:LH,ops:o}]}
+  return[{PW:LW,PH:LH,ops:o,at:[[M-x0,M-A.y,M,M+A.h],[xb-x0,M-B.y,M,M+B.h-TAB]]}]}
  if(w>PW-2*M||Math.max(A.h,B.h)>PH-2*M-18)return null;
- return[A,B].map((q,i)=>{const o=[...q.ops(M-x0,M-q.y),t_(M+2,PH-11,`${p.name}, ${i?'bottom':'top'} half`,13,{b:1,f:BK})];text(o,[p.cut],M+2,PH-16,PW-2*M,8.5);const X=M+w+4,W=PW-M-X;if(W>=30){o.push(...chk(PW-M-30,M));let y=PH-60;if(!i)legend(o,X,y,W,0,1);else{o.push(t_(X,y,'Join the halves',9,{b:1,f:BK}));text(o,how.map((t,i)=>`${i+1}. ${t}`),X,y-5,W,8)}}else o.push(...chk(PW-M-30,PH-M-32));return{PW,PH,ops:o}})}
+ return[A,B].map((q,i)=>{const o=[...q.ops(M-x0,M-q.y),t_(M+2,PH-11,`${p.name}, ${i?'bottom':'top'} half`,13,{b:1,f:BK})];text(o,[p.cut],M+2,PH-16,PW-2*M,8.5);const X=M+w+4,W=PW-M-X;if(W>=30){o.push(...chk(PW-M-30,M));let y=PH-60;if(!i)legend(o,X,y,W,0,1);else{o.push(t_(X,y,'Join the halves',9,{b:1,f:BK}));text(o,how.map((t,i)=>`${i+1}. ${t}`),X,y-5,W,8)}}else o.push(...chk(PW-M-30,PH-M-32));return{PW,PH,ops:o,at:[[M-x0,M-q.y,M,M+q.h-(i?TAB:0)]]}})}
+// ---------- design details, printed inside every piece so a cut-out paper template still says which club and settings it was made for
+const txW=(t,z,b)=>{mc.font=`${b?'700 ':''}100px Helvetica,Arial,sans-serif`;return mc.measureText(t).width/100*z/PT};
+const fitTx=(t,mm,z)=>{const w=[];for(const q of t.split(' '))w.length&&txW(w.at(-1)+' '+q,z)<=mm?w.push(w.pop()+' '+q):w.push(q);return w};
+function details(s,g,lining){const m=v=>String(r1(v)),meas=s.gb||CLUBS[s.club][0]=='JPX One #4',own=s.club=='own',two=g.ey2.length>1,mk=g.mk;
+ const club=own?'Own measurements':CLUBS[s.club][0],rows=[['Club',club],['Head size',`${m(s.hl)} heel to toe x ${m(s.hd)} front to back x ${m(s.hh)} mm high`],['Around head',`${Math.round(g.B)} mm, ${meas?'measured':'estimated'}`],['Fit',`${EASE[s.ease][0]}, back cinched ${s.ci}%`],['Leather',`${m(s.lt)} mm thick`],['Lining',`${LIN[s.lin][0]}, ${LIN[s.lin][1]} mm`],
+  ['Cover',`${m(s.cb)} head, ${m(s.cw)} waist, ${m(s.cc)} cuff, ${m(g.H)} mm high`],['Shape',`Waist at ${m(g.wy)}, rounded top ${m(g.dome)}, corners ${m(s.sl)} mm`],['Cuff',`${g.fold?'Folded':'Cut edge'}, ${m(s.cm)} mm bottom edge, line at ${m(g.band)} mm`],['Seams',`${s.seam=='turned'?'Turned':'Raw edge'}, ${m(s.allow)} mm allowance`],
+  ...(lining?[]:[['Stitching',`${+s.pitch.toFixed(2)} mm apart, ${s.hole=='french'?`${+s.slit.toFixed(2)} mm French slits`:'round holes'}, ${+s.tw.toFixed(2)} mm thread`],['Elastic',`${two?2:1} x ${m(g.eCut)} mm long, ${m(s.ew)} mm wide${two?`, ${m(s.eg)} mm apart`:''}${s.ea=='sewn'?'':', seams only'}`],...(mk?[['Mark',`${s.mark.trim()}, ${m(mk.h)} mm high, on the ${mk.back?'back':'front'}`]]:[]),...(s.accent?[['Accent row',`${m(s.aoff)} mm from the seam`]]:[])])];
+ return{rows,brief:[`${club}, ${Math.round(g.B)} mm around, ${EASE[s.ease][0].toLowerCase()} fit`,`Leather ${m(s.lt)} mm, lining ${LIN[s.lin][1]} mm, cover ${m(s.cb)} x ${m(g.H)} mm`]}}
+// the same details as drawing ops, top left corner at 0,0
+function detailBox(d,wd,z,full){const lh=z*.46,o=[];let y=-z*.3,W=0;const put=(x,t,q={})=>{o.push(t_(x,y,t,z,{f:BK,...q}));W=Math.max(W,x+txW(t,z,q.b))};
+ if(full){const kx=Math.max(...d.rows.map(r=>txW(r[0],z)))+2.5;put(0,'Made for',{b:1});y-=lh*1.15;for(const[k,v]of d.rows)fitTx(v,wd-kx,z).forEach((t,i)=>{if(!i)put(0,k,{f:GR});put(kx,t);y-=lh})}else for(const t of d.brief.flatMap(q=>fitTx(q,wd,z))){put(0,t);y-=lh}
+ return{o,w:W,h:-y-lh+z*.1}}
+// finds a clear spot for a box inside the piece: away from every line, hole and label already on the page
+function clearSpot(ops,ring,at,PW){const[,,y0,y1]=at,pad=2.5,B=[],S=[],flat=a=>a.forEach(o=>{if(o.k=='g')return flat(o.ops);if(o.k=='o')return B.push([o.x-o.r,o.y-o.r,o.x+o.r,o.y+o.r]);if(o.k=='t'){const w=o.serif?o.t.length*o.z*.25:txW(o.t,o.z,o.b),x=o.x-(o.a=='c'?w/2:o.a=='r'?w:0);return B.push([x,o.y-o.z*.09,x+w,o.y+o.z*.28])}
+   const X=o.d.map(p=>p[0]),Y=o.d.map(p=>p[1]),b=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)];if(b[3]<y0-9||b[1]>y1+9)return;if(o.d.length==2||o.c&&o.d.length==4&&b[3]-b[1]<=40)return B.push(b);for(let i=o.c?0:1;i<o.d.length;i++)S.push([o.d.at(i-1),o.d[i]])});flat(ops);
+ const cross=([a,b],r)=>{let t0=0,t1=1;const dx=b[0]-a[0],dy=b[1]-a[1];for(const[p,q]of[[-dx,a[0]-r[0]],[dx,r[2]-a[0]],[-dy,a[1]-r[1]],[dy,r[3]-a[1]]]){if(!p){if(q<0)return false;continue}const t=q/p;if(p<0)t0=Math.max(t0,t);else t1=Math.min(t1,t);if(t0>t1)return false}return true};
+ const X=ring.map(p=>p[0]),cx=(Math.min(...X)+Math.max(...X))/2;
+ return(w,h)=>{let best=null;for(const k of[0,-8,8,-16,16,-26,26,-38,38,-50,50]){const x=cx+k-w/2;if(x<9||x+w>PW-9)continue;let run=null;for(let y=y0+2;y+h<=y1-2;y+=2){const r=[x-pad,y-pad,x+w+pad,y+h+pad];
+   if(inRing([x+w/2,y+h/2],ring)&&!B.some(b=>b[0]<r[2]&&b[2]>r[0]&&b[1]<r[3]&&b[3]>r[1])&&!S.some(l=>cross(l,r))){run?run[1]=y:run=[y,y];if(!best||run[1]-run[0]>best.n)best={n:run[1]-run[0],x,y:(run[0]+run[1])/2}}else run=null}
+   if(best)return best}return null}}
+// full details once on each piece, then a short line on its other half, so loose halves can be matched
+function addDetails(pages,p,s,g){const d=details(s,g,p.name=='Lining');let full=false;
+ for(const pg of pages)for(const at of pg.at||[]){const ring=p.d.map(q=>[q[0]+at[0],q[1]+at[1]]),spot=clearSpot(pg.ops,ring,at,pg.PW);let hit=null;
+  const go=(f,zs,ws)=>{for(const z of zs)for(const wd of ws){const b=detailBox(d,wd,z,f),q=b.w<=wd+1&&spot(b.w,b.h);if(q){hit=[b,q];return true}}};
+  if(p.name!='Cuff facing'&&!full&&go(1,[8,7.5,7],[96,84,72,60]))full=true;else go(0,[7.5,7],[120,90,70,50,36]);
+  if(hit)pg.ops.push(...shift(hit[0].o,hit[1].x,hit[1].y+hit[0].h))}
+ return pages}
 function sheets(s,g){s=g.s||s;const[PW,PH]=s.paper=='a4'?[210,297]:[215.9,279.4],M=9,top=17,out=[],aw=PW-2*M,ah=PH-M-top-M,m=v=>String(r1(v));
  // cover sheet
  const c=[],T=(x,y,t,z=9,o)=>c.push(t_(x,y,t,z,o));let y=PH-19;
@@ -441,8 +468,8 @@ function sheets(s,g){s=g.s||s;const[PW,PH]=s.paper=='a4'?[210,297]:[215.9,279.4]
  st.push(...(tr?['Cut small V-notches in the panel edge around the top curve, trim bulk at the mouth corners and press the seams open.','Turn right side out through the mouth and work the curve over a rounded form.']:['Trim, sand, bevel and burnish the raw edges.']),
  `Fold the mouth in ${s.turn} mm on the fold line and glue.`,`Sew the lining sides and top. Zigzag the ${s.loop} mm elastic loop to the wrong side on the marked line, stretching evenly.`,'Slide the lining in, wrong side to leather. Tack its top inside with contact cement.','Fold the lining under, 3 mm short of the leather edge, and stitch the mouth row through everything.');}
  list(K?'Order of work, drawn on the last pages':'Order of work',st.map((t,i)=>`${i+1}.  ${t}`));out.push({PW,PH,ops:c});
- for(const p of pieces(s,g)){const[x0,y0,x1,y1]=p.box,w=x1-x0,h=y1-y0,ov=10,nx=w<=aw?1:Math.ceil((w-ov)/(aw-ov)),side=w<=aw-60&&h<=PH-2*M,ny=side||h<=ah?1:Math.ceil((h-ov)/(ah-ov));
-  if(K&&ny>1&&/panel/.test(p.name)){const yj=jointY(s,g),q=yj&&halfSheets(p,yj,PW,PH,M,m);if(q){out.push(...q);continue}}
+ for(const p of pieces(s,g)){const[x0,y0,x1,y1]=p.box,w=x1-x0,h=y1-y0,ov=10,pg=[],nx=w<=aw?1:Math.ceil((w-ov)/(aw-ov)),side=w<=aw-60&&h<=PH-2*M,ny=side||h<=ah?1:Math.ceil((h-ov)/(ah-ov));
+  if(K&&ny>1&&/panel/.test(p.name)){const yj=jointY(s,g),q=yj&&halfSheets(p,yj,PW,PH,M,m);if(q){out.push(...addDetails(q,p,s,g));continue}}
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const dx=side?PW-M-x1:M-x0-i*(aw-ov)+(nx==1?Math.min(14,(aw-w)/2):0),dy=M-y0-j*(ah-ov),o=[];
    if(side){const cw=[];for(const q of p.cut.split(' '))(cw.at(-1)||'').length+q.length<34&&cw.length?cw.push(cw.pop()+' '+q):cw.push(q);o.push(t_(M+2,PH-14,p.name,14,{b:1,f:BK}),...cw.map((q,i)=>t_(M+2,PH-20-i*4.4,q,8.5,{f:GR})))}
    else o.push(t_(M+2,PH-11,p.name+(nx*ny>1?`, sheet ${j*nx+i+1} of ${nx*ny}`:''),13,{b:1,f:BK}),t_(M+2,PH-16,p.cut+(p.tail?' '+p.tail:''),8.5,{f:GR}));
@@ -451,7 +478,8 @@ function sheets(s,g){s=g.s||s;const[PW,PH]=s.paper=='a4'?[210,297]:[215.9,279.4]
    const cr=(x,y)=>o.push(p_([[x-4,y],[x+4,y]],{s:RED,w:.25}),p_([[x,y-4],[x,y+4]],{s:RED,w:.25}));
    if(nx*ny>1)for(const q of[0,1])for(const r of[0,1]){if((q?i<nx-1:i>0)||(r?j<ny-1:j>0))cr(q?M+aw-5:M+5,r?M+ah-5:M+5)}
    const qx=side?M+2:PW-M-31,qy=M+3;o.push(p_([[qx,qy],[qx+30,qy],[qx+30,qy+30],[qx,qy+30]],{c:1,s:BK,w:.25}),t_(qx+15,qy+14,'30 mm check',8,{a:'c',f:BK}));
-   out.push({PW,PH,ops:o})}}
+   pg.push({PW,PH,ops:o,at:p.d?[[dx,dy,M+(j?ov:0),side?PH-M:M+ah-(j<ny-1?ov:0)]]:[]})}
+  out.push(...addDetails(pg,p,s,g))}
  // assembly pages, four steps each
  const cw=(PW-26)/2,ks=cw/100,rh=(PH-30)/2;for(let i=0;i<SP.length;i+=4){const o=[t_(13,PH-17,'Assembly order',16,{b:1,f:BK}),t_(PW-13,PH-17,'Blue marks the work in each step. Pale leather is the wrong side.',8.5,{a:'r',f:GR})];
   SP.slice(i,i+4).forEach((q,n)=>{const x=11+(n%2)*(cw+4),y=PH-25-(n>>1)*rh,w=[];o.push(p_([[x,y],[x+cw,y],[x+cw,y-88*ks],[x,y-88*ks]],{c:1,s:'#c9c0bd',w:.25}),...place(q.ops,ks,x,y-88*ks),t_(x,y-88*ks-6,`${i+n+1}. ${q.t}`,11,{b:1,f:BK}));for(const c of q.d.split(' '))w.length&&(w.at(-1)+' '+c).length<62?w.push(w.pop()+' '+c):w.push(c);w.forEach((c,m)=>o.push(t_(x,y-88*ks-11-m*4,c,8.6,{f:BK})))});out.push({PW,PH,ops:o,asm:1})}
